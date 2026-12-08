@@ -1,9 +1,5 @@
-import { makeSeed } from '../data/seed'
 import { CATEGORIES, UNITS } from './constants'
 import { toNum, uid } from './utils'
-
-export const STORAGE_KEY = 'domowybarek.v1'
-export const EXPORT_VERSION = 1
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
@@ -83,7 +79,7 @@ function normalizeDrink(raw) {
   }
 }
 
-/** Czyści i waliduje dane z pliku / localStorage. */
+/** Czyści i waliduje dane przychodzące z API. */
 export function sanitizeData(input) {
   const recipes = Array.isArray(input?.recipes)
     ? input.recipes.map(normalizeRecipe).filter(Boolean)
@@ -93,43 +89,4 @@ export function sanitizeData(input) {
     : []
 
   return { recipes, drinks, total: recipes.length + drinks.length }
-}
-
-export function loadData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return makeSeed()
-
-    const parsed = JSON.parse(raw)
-    if (!parsed || (!Array.isArray(parsed.recipes) && !Array.isArray(parsed.drinks))) {
-      return makeSeed()
-    }
-
-    const data = sanitizeData(parsed)
-    // Pusta, ale poprawna baza to świadoma decyzja użytkownika — nie podkładamy przykładów.
-    return { recipes: data.recipes, drinks: data.drinks }
-  } catch {
-    return makeSeed()
-  }
-}
-
-export function saveData({ recipes, drinks }) {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ version: EXPORT_VERSION, recipes, drinks }),
-    )
-  } catch {
-    // np. tryb prywatny / brak miejsca — aplikacja działa dalej w pamięci.
-  }
-}
-
-export function buildExport(data) {
-  return {
-    app: 'domowybarek',
-    version: EXPORT_VERSION,
-    exportedAt: new Date().toISOString(),
-    recipes: data.recipes,
-    drinks: data.drinks,
-  }
 }

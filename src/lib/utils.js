@@ -71,9 +71,3 @@ export function upsert(list, item) {
   next[index] = item
   return next
 }
-
-export function mergeById(current, incoming) {
-  const map = new Map(current.map((item) => [item.id, item]))
-  incoming.forEach((item) => map.set(item.id, item))
-  return [...map.values()]
-}

@@ -48,20 +48,6 @@ const PATHS = {
     </>
   ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
-  download: (
-    <>
-      <path d="M12 4v11" />
-      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
-      <path d="M5 19.5h14" />
-    </>
-  ),
-  upload: (
-    <>
-      <path d="M12 20V9" />
-      <path d="m7.5 13.5 4.5-4.5 4.5 4.5" />
-      <path d="M5 4.5h14" />
-    </>
-  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="8.5" />

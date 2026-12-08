@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import DrinkDetail from './components/DrinkDetail'
 import DrinkForm from './components/DrinkForm'
 import DrinkiView from './components/DrinkiView'
@@ -19,8 +19,7 @@ import {
   storeToken,
   writeCache,
 } from './lib/api'
-import { sanitizeData } from './lib/storage'
-import { mergeById, plural, toNum, uid, upsert } from './lib/utils'
+import { toNum, uid, upsert } from './lib/utils'
 
 const TABS = [
   { id: 'nalewki', label: 'Nalewki', icon: 'bottle' },
@@ -39,7 +38,6 @@ export default function App() {
   const [loginOpen, setLoginOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [mix, setMix] = useState([{ id: uid('mix'), name: 'Wódka', ml: '50', abv: '40' }])
-  const importRef = useRef(null)
 
   const isAdmin = Boolean(token)
 
@@ -169,68 +167,6 @@ export default function App() {
     await persist(next)
   }
 
-  const exportData = () => {
-    const blob = new Blob(
-      [
-        JSON.stringify(
-          {
-            app: 'domowybarek',
-            version: 1,
-            exportedAt: new Date().toISOString(),
-            recipes: data.recipes,
-            drinks: data.drinks,
-          },
-          null,
-          2,
-        ),
-      ],
-      { type: 'application/json' },
-    )
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `domowy-barek-${new Date().toISOString().slice(0, 10)}.json`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-    notify('Kopia zapasowa została pobrana')
-  }
-
-  const importData = async (event) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    if (!isAdmin) {
-      notify('Import jest dostępny tylko dla właściciela', 'danger')
-      return
-    }
-
-    let incoming
-    try {
-      incoming = sanitizeData(JSON.parse(await file.text()))
-    } catch {
-      notify('Nie udało się odczytać pliku JSON', 'danger')
-      return
-    }
-
-    if (!incoming.total) {
-      notify('Plik nie zawiera poprawnych przepisów', 'danger')
-      return
-    }
-
-    const next = {
-      recipes: mergeById(data.recipes, incoming.recipes),
-      drinks: mergeById(data.drinks, incoming.drinks),
-    }
-
-    if (await persist(next)) {
-      notify(
-        `Zaimportowano ${incoming.total} ${plural(incoming.total, 'pozycję', 'pozycje', 'pozycji')}`,
-      )
-    }
-  }
-
   const saveMixAsDrink = () => {
     if (!isAdmin) {
       notify('Zapisywanie drinków jest dostępne tylko dla właściciela', 'danger')
@@ -333,28 +269,6 @@ export default function App() {
               <Icon name={isAdmin ? 'logout' : 'lock'} size={18} />
             </button>
 
-            <button
-              type="button"
-              className="btn btn-icon"
-              onClick={exportData}
-              title="Pobierz kopię zapasową JSON"
-              aria-label="Eksportuj dane do pliku JSON"
-            >
-              <Icon name="download" size={18} />
-            </button>
-
-            {isAdmin ? (
-              <button
-                type="button"
-                className="btn btn-icon"
-                onClick={() => importRef.current?.click()}
-                title="Zaimportuj kopię zapasową JSON"
-                aria-label="Importuj dane z pliku JSON"
-              >
-                <Icon name="upload" size={18} />
-              </button>
-            ) : null}
-
             {isAdmin && tab !== 'kalkulator' ? (
               <button
                 type="button"
@@ -367,16 +281,6 @@ export default function App() {
                 <Icon name="plus" size={18} />
                 <span>{tab === 'drinki' ? 'Nowy drink' : 'Nowa nalewka'}</span>
               </button>
-            ) : null}
-
-            {isAdmin ? (
-              <input
-                ref={importRef}
-                type="file"
-                accept="application/json,.json"
-                onChange={importData}
-                hidden
-              />
             ) : null}
           </div>
         </div>

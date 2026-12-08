@@ -23,7 +23,6 @@ React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
   lub spirytusu, żeby uzyskać docelowy procent.
 - **Drinki** — baza przepisów z automatycznie liczoną mocą; wynik z kalkulatora można zapisać jako drink.
 - **Filtry** — wyszukiwanie po nazwie i składnikach, kategorie, sortowanie, ulubione.
-- **Kopia zapasowa** — eksport JSON dla wszystkich; import tylko dla właściciela.
 - **Druk** — widok przepisu można wydrukować lub zapisać jako PDF.
 - **Aplikacja (PWA)** — stronę można zainstalować na telefonie lub komputerze; interfejs działa
   pełnoekranowo, a ostatnio pobrane przepisy są dostępne także offline.
@@ -35,8 +34,6 @@ React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
 | Przeglądanie przepisów, kalkulator, druk | tak | tak |
 | Dodawanie / edycja / usuwanie | tak | nie |
 | Ulubione | tak | tylko podgląd |
-| Eksport JSON | tak | tak |
-| Import JSON | tak | nie |
 | Zapis z kalkulatora jako drink | tak | nie |
 
 Właściciel loguje się ikoną kłódki w nagłówku. Ta sama ikona (podświetlona) wylogowuje.
@@ -149,14 +146,14 @@ dodajesz w panelu Cloudflare (albo przez `wrangler`/konfigurację projektu).
 
 > Uwaga: na Windowsie, jeśli PowerShell blokuje `npm.ps1`, używaj `npm.cmd` (np. `npm.cmd run build`).
 
-## Dane i kopie zapasowe
+## Dane i tryb offline
 
-- Eksport pobiera całą bazę do pliku `domowy-barek-RRRR-MM-DD.json` — może go zrobić każdy.
-- Import scala przepisy po `id` (te same wpisy są nadpisywane) i jest dostępny tylko po zalogowaniu.
+- Przepisy są przechowywane w bazie D1 i pobierane przez API przy każdym wejściu.
 - Ostatnio pobrane dane są cache'owane w przeglądarce (`domowybarek.serverCache`), więc przy chwilowym
   braku połączenia zobaczysz podgląd z komunikatem offline.
-- Stara wersja aplikacji trzymała dane w `localStorage` (`domowybarek.v1`). Nowa wersja ich nie używa —
-  jeśli masz tam własne przepisy, wyeksportuj je z poprzedniej wersji i zaimportuj po zalogowaniu.
+- Kopia bazy jest po stronie Cloudflare — możesz jej użyć z panelu D1 (Time Travel) lub przez
+  `npx wrangler d1 export domowy-barek-db --remote --output=backup.sql`.
+- Stara wersja aplikacji trzymała dane w `localStorage` (`domowybarek.v1`). Nowa wersja ich nie używa.
 
 ## API
 
