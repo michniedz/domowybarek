@@ -1,0 +1,4 @@
+# Skopiuj ten plik jako .dev.vars i ustaw własne wartości.
+# Plik .dev.vars jest ignorowany przez git.
+ADMIN_PASSWORD=zmien-mnie-na-dlugie-haslo
+AUTH_SECRET=wpisz-losowy-dlugi-ciag-znakow
