@@ -2,3 +2,6 @@
 # Plik .dev.vars jest ignorowany przez git.
 ADMIN_PASSWORD=zmien-mnie-na-dlugie-haslo
 AUTH_SECRET=wpisz-losowy-dlugi-ciag-znakow
+# Opcjonalnie: e-mail i nazwa właściciela (e-mail jest rezerwowany przy rejestracji).
+# ADMIN_EMAIL=właściciel@example.com
+# ADMIN_NAME=Właściciel

@@ -61,10 +61,15 @@ function HeroArt() {
 export default function NalewkiView({
   recipes,
   canEdit,
+  session,
+  myBatches = [],
   onOpen,
   onEdit,
   onDelete,
   onToggleFavorite,
+  onTrack,
+  onLogin,
+  onOpenBatches,
   onAdd,
 }) {
   const [query, setQuery] = useState('')
@@ -80,6 +85,13 @@ export default function NalewkiView({
     () => recipes.filter((recipe) => recipe.favorite).length,
     [recipes],
   )
+  const myBatchCounts = useMemo(() => {
+    const map = new Map()
+    for (const batch of myBatches) {
+      map.set(batch.recipeId, (map.get(batch.recipeId) || 0) + 1)
+    }
+    return map
+  }, [myBatches])
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -136,8 +148,9 @@ export default function NalewkiView({
             <em>dojrzewają z czasem</em>
           </h1>
           <p className="hero-lead">
-            Przepisy, czasy maceracji i kalkulator mocy w jednym miejscu. Przeglądaj kolekcję, a
-            jeśli jesteś właścicielem — zaloguj się, aby ją uzupełniać.
+            {session
+              ? `Cześć, ${session.user.name}. Przeglądaj kolekcję, zaznaczaj własne nastawy i pilnuj terminów maceracji oraz dojrzewania — przypomnimy Ci o wszystkim.`
+              : 'Przepisy, czasy maceracji i kalkulator mocy w jednym miejscu. Załóż darmowe konto, aby zaznaczać własne nastawy i dostawać przypomnienia o terminach.'}
           </p>
 
           <div className="hero-stats">
@@ -161,6 +174,37 @@ export default function NalewkiView({
                 {plural(favoriteCount, 'ulubiona', 'ulubione', 'ulubionych')}
               </span>
             </div>
+            {session ? (
+              <>
+                <div className="stat-divider" aria-hidden="true" />
+                <div className="stat">
+                  <span className="stat-value">{myBatches.length}</span>
+                  <span className="stat-label">
+                    {plural(myBatches.length, 'nastaw', 'nastawy', 'nastawów')}
+                  </span>
+                </div>
+              </>
+            ) : null}
+          </div>
+
+          <div className="hero-actions">
+            {session ? (
+              <button type="button" className="btn btn-primary" onClick={onOpenBatches}>
+                <Icon name="clock" size={17} />
+                Moje nastawy
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary" onClick={onLogin}>
+                <Icon name="user" size={17} />
+                Załóż konto / Zaloguj się
+              </button>
+            )}
+            {canEdit ? (
+              <button type="button" className="btn btn-ghost" onClick={onAdd}>
+                <Icon name="plus" size={17} />
+                Dodaj przepis
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -262,10 +306,12 @@ export default function NalewkiView({
                   key={recipe.id}
                   recipe={recipe}
                   canEdit={canEdit}
+                  trackCount={myBatchCounts.get(recipe.id) || 0}
                   onOpen={() => onOpen(recipe)}
                   onEdit={onEdit}
                   onDelete={onDelete}
                   onToggleFavorite={onToggleFavorite}
+                  onTrack={onTrack}
                 />
               ))}
             </div>

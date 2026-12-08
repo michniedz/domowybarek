@@ -6,10 +6,12 @@ import { formatDate, formatMl, formatPercent, plural } from '../lib/utils'
 export default function RecipeCard({
   recipe,
   canEdit,
+  trackCount = 0,
   onOpen,
   onEdit,
   onDelete,
   onToggleFavorite,
+  onTrack,
 }) {
   const stats = recipeLiquid(recipe.ingredients)
   const time = recipeTimeline(recipe)
@@ -74,6 +76,12 @@ export default function RecipeCard({
             <Icon name="glass" size={13} />
             {formatMl(stats.liquid)}
           </span>
+          {trackCount > 0 ? (
+            <span className="pill amber">
+              <Icon name="clock" size={13} />
+              {trackCount} {plural(trackCount, 'nastaw', 'nastawy', 'nastawów')}
+            </span>
+          ) : null}
           {recipe.rating > 0 ? <Stars value={recipe.rating} readOnly size={13} /> : null}
         </div>
       </div>
@@ -96,30 +104,48 @@ export default function RecipeCard({
           <Icon name="clock" size={13} />
           {formatDate(recipe.startedAt)}
         </span>
-        {canEdit ? (
+        {canEdit || onTrack ? (
           <div className="mini-actions">
-            <button
-              type="button"
-              className="mini-btn"
-              onClick={(event) => {
-                event.stopPropagation()
-                onEdit(recipe)
-              }}
-              aria-label={`Edytuj przepis: ${recipe.name}`}
-            >
-              <Icon name="edit" size={15} />
-            </button>
-            <button
-              type="button"
-              className="mini-btn danger"
-              onClick={(event) => {
-                event.stopPropagation()
-                onDelete(recipe)
-              }}
-              aria-label={`Usuń przepis: ${recipe.name}`}
-            >
-              <Icon name="trash" size={15} />
-            </button>
+            {onTrack ? (
+              <button
+                type="button"
+                className="mini-btn"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onTrack(recipe)
+                }}
+                aria-label={`Zaznacz mój nastaw: ${recipe.name}`}
+                title="Zaznacz mój nastaw"
+              >
+                <Icon name="clock" size={15} />
+              </button>
+            ) : null}
+            {canEdit ? (
+              <button
+                type="button"
+                className="mini-btn"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onEdit(recipe)
+                }}
+                aria-label={`Edytuj przepis: ${recipe.name}`}
+              >
+                <Icon name="edit" size={15} />
+              </button>
+            ) : null}
+            {canEdit ? (
+              <button
+                type="button"
+                className="mini-btn danger"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onDelete(recipe)
+                }}
+                aria-label={`Usuń przepis: ${recipe.name}`}
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>

@@ -1,7 +1,8 @@
 # Domowy Barek
 
 Publiczna kolekcja przepisów na nalewki i drinki z kalkulatorem mieszania. Odwiedzający mogą
-tylko przeglądać, a **dodawać, edytować i usuwać może wyłącznie właściciel** po zalogowaniu hasłem.
+przeglądać, a **dodawać, edytować i usuwać może wyłącznie właściciel** po zalogowaniu. Każdy może
+założyć darmowe konto, aby prowadzić własne nastawy i dostawać przypomnienia o terminach.
 
 React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
 
@@ -9,10 +10,14 @@ React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
 
 - Przepisy są przechowywane w bazie **Cloudflare D1**, więc każdy odwiedzający widzi tę samą kolekcję.
 - Publiczny odczyt: `GET /api/data` — bez logowania.
-- Zapis: `PUT /api/data` — wymaga podpisanego tokenu właściciela. Sama blokada przycisków w UI nie
-  wystarczy, dlatego API odrzuca zapis bez ważnego tokenu (HTTP 401).
-- Logowanie: `POST /api/login` porównuje hasło z sekretem `ADMIN_PASSWORD` i zwraca token HMAC ważny
-  30 dni. Token jest przechowywany w `localStorage` przeglądarki właściciela.
+- Zapis przepisów: `PUT /api/data` — wymaga podpisanego tokenu właściciela. Sama blokada przycisków
+  w UI nie wystarczy, dlatego API odrzuca zapis bez ważnego tokenu (HTTP 401).
+- Logowanie właściciela: `POST /api/auth/login` z samym hasłem (`ADMIN_PASSWORD`) albo e-mailem
+  właściciela (`ADMIN_EMAIL`) i hasłem. Token HMAC jest ważny 30 dni.
+- Konta użytkowników: `POST /api/auth/register` (imię, e-mail, hasło) i `POST /api/auth/login`.
+  Hasła są hashowane algorytmem PBKDF2-SHA256 z indywidualną solą.
+- Nastawy: `GET/POST/PUT/DELETE /api/batches` — każdy użytkownik widzi i zmienia wyłącznie swoje
+  nastawy. Przypomnienia liczy przeglądarka na podstawie daty nastawu, czasu maceracji i dojrzewania.
 - Baza tworzy się i zapełnia przykładowymi przepisami automatycznie przy pierwszym żądaniu.
 
 ## Co potrafi
@@ -22,6 +27,10 @@ React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
 - **Kalkulator** — objętość, czysty alkohol, końcowa moc, porcje standardowe oraz ile dolać wody/soku
   lub spirytusu, żeby uzyskać docelowy procent.
 - **Drinki** — baza przepisów z automatycznie liczoną mocą; wynik z kalkulatora można zapisać jako drink.
+- **Moje nastawy** — własna data nastawu dla dowolnego przepisu, notatka, pasek postępu i terminy
+  maceracji oraz dojrzewania.
+- **Przypomnienia** — panel „Wymaga uwagi” w aplikacji oraz opcjonalne powiadomienia przeglądarki
+  (Notification API) o końcu maceracji i dacie gotowości. Bez e-maili i zewnętrznych usług.
 - **Filtry** — wyszukiwanie po nazwie i składnikach, kategorie, sortowanie, ulubione.
 - **Druk** — widok przepisu można wydrukować lub zapisać jako PDF.
 - **Aplikacja (PWA)** — stronę można zainstalować na telefonie lub komputerze; interfejs działa
@@ -29,14 +38,17 @@ React 19 + Vite + Cloudflare Pages Functions + Cloudflare D1.
 
 ## Uprawnienia
 
-| Akcja | Właściciel (zalogowany) | Odwiedzający |
-| --- | --- | --- |
-| Przeglądanie przepisów, kalkulator, druk | tak | tak |
-| Dodawanie / edycja / usuwanie | tak | nie |
-| Ulubione | tak | tylko podgląd |
-| Zapis z kalkulatora jako drink | tak | nie |
+| Akcja | Właściciel | Konto użytkownika | Odwiedzający |
+| --- | --- | --- | --- |
+| Przeglądanie przepisów, kalkulator, druk | tak | tak | tak |
+| Dodawanie / edycja / usuwanie przepisów i drinków | tak | nie | nie |
+| Ulubione przepisów | tak | tylko podgląd | tylko podgląd |
+| Własne nastawy i przypomnienia | tak | tak | nie |
+| Zapis z kalkulatora jako drink | tak | nie | nie |
 
-Właściciel loguje się ikoną kłódki w nagłówku. Ta sama ikona (podświetlona) wylogowuje.
+Właściciel loguje się przyciskiem „Zaloguj się” → zakładka **Administrator** (samo hasło lub e-mail
+i hasło). Użytkownicy rejestrują się w tej samej modalce zakładką **Użytkownik**. Po zalogowaniu
+w nagłówku pojawia się nazwa konta, dzwonek z liczbą przypomnień i przycisk wylogowania.
 
 ## Uruchomienie lokalne
 
@@ -49,9 +61,12 @@ npm run dev
 
 `npm run dev` uruchamia Vite z **lokalnym mockiem API** (`vite-plugin-dev-api.js`):
 
-- dane zapisują się w `.dev-data.json` (plik jest ignorowany przez git),
+- przepisy, konta i nastawy zapisują się w `.dev-data.json` (plik jest ignorowany przez git),
 - hasło właściciela to domyślnie `admin` (możesz zmienić przez zmienną `ADMIN_PASSWORD`),
-- po zalogowaniu możesz dodawać i edytować przepisy dokładnie jak na produkcji.
+- e-mail właściciela to domyślnie `admin@domowybarek.local` (`ADMIN_EMAIL`),
+- konta użytkowników możesz zakładać bezpośrednio w aplikacji; hasła są hashowane także lokalnie,
+- na dysku sieciowym Vite devtools może nie mieć uprawnień do czyszczenia cache — uruchom wtedy
+  `VITE_DEVTOOLS=0 npm run dev` (Windows: `set VITE_DEVTOOLS=0&& npm.cmd run dev`).
 
 Jeśli chcesz przetestować prawdziwe Cloudflare Functions + lokalne D1:
 
@@ -118,14 +133,18 @@ W **Settings → Variables and Secrets** dodaj (jako encrypted/secret):
 
 - `ADMIN_PASSWORD` — **wymagane**, długie i unikalne hasło właściciela,
 - `AUTH_SECRET` — zalecane, losowy ciąg min. 32 znaków do podpisywania tokenów
-  (jeśli go nie ma, użyte zostanie `ADMIN_PASSWORD`).
+  (jeśli go nie ma, użyte zostanie `ADMIN_PASSWORD`),
+- `ADMIN_EMAIL` — opcjonalny e-mail właściciela (rezerwowany przy rejestracji, pozwala logować się
+  e-mailem zamiast samym hasłem),
+- `ADMIN_NAME` — opcjonalna nazwa wyświetlana właściciela (domyślnie „Właściciel”).
 
 Po zmianie sekretów zrób **Redeploy** (Deployments → Retry deployment).
 
 ### 5. Gotowe
 
-Otwórz adres `*.pages.dev`. Tabela i przykładowe przepisy utworzą się automatycznie przy pierwszym
-wejsciu. Kliknij kłódkę, zaloguj się hasłem i dodaj swoje przepisy.
+Otwórz adres `*.pages.dev`. Tabele i przykładowe przepisy utworzą się automatycznie przy pierwszym
+wejściu. Kliknij „Zaloguj się” → **Administrator**, podaj hasło i dodaj swoje przepisy. Użytkownicy
+mogą zakładać konta i zapisywać własne nastawy.
 
 Opcjonalnie możesz utworzyć tabelę ręcznie:
 
@@ -156,6 +175,8 @@ zaktualizuj flagę `--branch` w skrypcie `deploy` w `package.json`, inaczej wdro
 - Przepisy są przechowywane w bazie D1 i pobierane przez API przy każdym wejściu.
 - Ostatnio pobrane dane są cache'owane w przeglądarce (`domowybarek.serverCache`), więc przy chwilowym
   braku połączenia zobaczysz podgląd z komunikatem offline.
+- Sesja i informacja o wysłanych powiadomieniach są trzymane w `localStorage`
+  (`domowybarek.session`, `domowybarek.notified`).
 - Kopia bazy jest po stronie Cloudflare — możesz jej użyć z panelu D1 (Time Travel) lub przez
   `npx wrangler d1 export domowy-barek-db --remote --output=backup.sql`.
 - Stara wersja aplikacji trzymała dane w `localStorage` (`domowybarek.v1`). Nowa wersja ich nie używa.
@@ -166,24 +187,38 @@ zaktualizuj flagę `--branch` w skrypcie `deploy` w `package.json`, inaczej wdro
 | --- | --- | --- | --- |
 | `GET` | `/api/data` | publiczny | zwraca `{ recipes, drinks }` |
 | `PUT` | `/api/data` | właściciel | zastępuje całą bazę `{ recipes, drinks }` |
-| `POST` | `/api/login` | publiczny | `{ password }` → `{ token }` |
+| `POST` | `/api/auth/login` | publiczny | `{ email, password }` lub `{ password }` → `{ token, user }` |
+| `POST` | `/api/auth/register` | publiczny | `{ name, email, password }` → `{ token, user }` |
+| `GET` | `/api/auth/me` | zalogowany | zwraca `{ user }` dla ważnego tokenu |
+| `GET` | `/api/batches` | zalogowany | lista nastawów bieżącego użytkownika |
+| `POST` | `/api/batches` | zalogowany | `{ recipeId, startedAt, macerationDays, agingMonths, note }` |
+| `PUT` | `/api/batches` | zalogowany | `{ id, startedAt, macerationDays, agingMonths, note }` |
+| `DELETE` | `/api/batches?id=…` | zalogowany | usuwa własny nastaw |
 
-Token: `Authorization: Bearer <token>`, ważny 30 dni.
+Token: `Authorization: Bearer <token>`, ważny 30 dni. `POST /api/login` działa jako alias
+`/api/auth/login` dla zgodności wstecz.
 
 ## Struktura
 
 ```
 functions/api/
   data.js               # GET (publiczny) / PUT (właściciel)
-  login.js              # logowanie hasłem, token HMAC
-  _utils.js             # JSON, HMAC, weryfikacja tokenu, porównanie hasła
+  auth/login.js         # logowanie właściciela i użytkowników, token HMAC
+  auth/register.js      # rejestracja konta (PBKDF2-SHA256)
+  auth/me.js            # dane zalogowanego użytkownika
+  batches.js            # nastawy: GET/POST/PUT/DELETE (tylko własne)
+  login.js              # alias zgodności wstecz
+  _auth.js              # odczyt roli użytkownika z tokenu
+  _db.js                # schemat D1, stan przepisów, mapowanie nastawów
+  _utils.js             # JSON, HMAC, hasła, walidacja e-maila, identyfikatory
 public/
   manifest.webmanifest  # manifest PWA
   icons/                # ikony aplikacji (PNG/SVG, maskowalna, Apple)
   _headers              # cache, MIME manifestu, no-cache dla sw.js
 src/
-  App.jsx               # nawigacja, sesja właściciela, synchronizacja z API, modale
-  lib/api.js            # klient API, token, cache offline
+  App.jsx               # nawigacja, sesja, nastawy, synchronizacja z API, modale
+  lib/api.js            # klient API, sesja, cache offline
+  lib/reminders.js      # terminy nastawów i powiadomienia przeglądarki
   lib/storage.js        # walidacja i normalizacja danych
   lib/calc.js           # moc, rozcieńczanie, postęp maceracji
   components/           # widoki, formularze, kalkulator, logowanie, instalacja PWA
@@ -195,12 +230,14 @@ schema.sql              # opcjonalna migracja D1
 
 ## Bezpieczeństwo
 
-- Hasło nigdy nie jest wysyłane do przeglądarki — porównanie odbywa się w Cloudflare Functions.
+- Hasło właściciela nigdy nie jest wysyłane do przeglądarki — porównanie odbywa się w Cloudflare
+  Functions. Hasła użytkowników są hashowane PBKDF2-SHA256 (60 000 iteracji, indywidualna sól).
 - Token jest podpisany HMAC-SHA256; nie da się go podrobić bez `AUTH_SECRET` / `ADMIN_PASSWORD`.
-- Publiczny jest tylko odczyt; zapis bez tokenu kończy się `401`.
+- Publiczny jest tylko odczyt przepisów; zapis przepisów i dostęp do nastaw wymagają tokenu.
+- Każdy użytkownik może czytać i modyfikować wyłącznie swoje nastawy (filtrowanie po `user_id`).
 - Ustaw **długie, unikalne hasło**; nie ma wbudowanego limitu prób logowania. W razie potrzeby możesz
-  włączyć Cloudflare Rate Limiting / WAF dla `/api/login`.
-- Aplikacja nie zawiera danych wrażliwych poza przepisami.
+  włączyć Cloudflare Rate Limiting / WAF dla `/api/auth/login`.
+- Aplikacja nie zawiera danych wrażliwych poza przepisami i nastawami użytkowników.
 
 ## Uwagi
 

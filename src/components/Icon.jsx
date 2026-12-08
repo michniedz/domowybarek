@@ -104,6 +104,24 @@ const PATHS = {
       <path d="m9.7 12.2 2.3 2.3 2.3-2.3" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5Z" />
+      <path d="M13.7 20.5a2 2 0 0 1-3.4 0" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.4" />
+      <path d="M8 3v4M16 3v4M3.5 10h17" />
+    </>
+  ),
 }
 
 export default function Icon({

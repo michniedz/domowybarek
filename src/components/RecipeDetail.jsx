@@ -2,6 +2,7 @@ import Icon from './Icon'
 import Modal from './Modal'
 import Stars from './Stars'
 import { PHASE_LABELS, recipeLiquid, recipeTimeline } from '../lib/calc'
+import { batchTimeline } from '../lib/reminders'
 import {
   formatAmount,
   formatDate,
@@ -14,10 +15,14 @@ import {
 export default function RecipeDetail({
   recipe,
   canEdit,
+  userBatches = [],
   onClose,
   onEdit,
   onDelete,
   onToggleFavorite,
+  onTrack,
+  onEditBatch,
+  onLogin,
 }) {
   const stats = recipeLiquid(recipe.ingredients)
   const time = recipeTimeline(recipe)
@@ -47,6 +52,18 @@ export default function RecipeDetail({
             </button>
           ) : null}
           <span className="foot-spacer" />
+          {onTrack ? (
+            <button type="button" className="btn btn-ghost" onClick={() => onTrack(recipe)}>
+              <Icon name="clock" size={16} />
+              {userBatches.length > 0 ? 'Dodaj kolejny nastaw' : 'Dodaj nastaw'}
+            </button>
+          ) : null}
+          {onLogin ? (
+            <button type="button" className="btn btn-ghost" onClick={onLogin}>
+              <Icon name="user" size={16} />
+              Zaloguj się, aby śledzić
+            </button>
+          ) : null}
           <button type="button" className="btn btn-ghost" onClick={() => window.print()}>
             <Icon name="print" size={16} />
             Drukuj
@@ -113,6 +130,74 @@ export default function RecipeDetail({
           <span>Koniec: {formatDate(time.readyAt)}</span>
         </div>
       </div>
+
+      {userBatches.length > 0 ? (
+        <section className="my-batches-panel">
+          <div className="my-batches-head">
+            <h3 className="detail-section-title">Twoje nastawy</h3>
+            {onTrack ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => onTrack(recipe)}
+              >
+                <Icon name="plus" size={15} />
+                Dodaj kolejny
+              </button>
+            ) : null}
+          </div>
+          <ul className="my-batches-list">
+            {userBatches.map((batch) => {
+              const batchTime = batchTimeline(batch)
+              return (
+                <li key={batch.id}>
+                  <span className="reminder-emoji" aria-hidden="true">
+                    {batch.emoji || recipe.emoji}
+                  </span>
+                  <div className="my-batch-copy">
+                    <strong>
+                      Nastaw {formatDate(batch.startedAt)}
+                      <span className={`status-label ${batchTime.done ? 'done' : ''}`}>
+                        <span className="status-dot" />
+                        {PHASE_LABELS[batchTime.phase]}
+                      </span>
+                    </strong>
+                    <span className="hint">
+                      {batchTime.done
+                        ? 'Gotowe do degustacji'
+                        : `Gotowe za ${batchTime.daysLeft} ${plural(batchTime.daysLeft, 'dzień', 'dni', 'dni')} · ${formatDate(batchTime.readyAt)}`}
+                      {batch.note ? ` · ${batch.note}` : ''}
+                    </span>
+                  </div>
+                  {onEditBatch ? (
+                    <button
+                      type="button"
+                      className="mini-btn"
+                      onClick={() => onEditBatch(batch)}
+                      aria-label="Edytuj ten nastaw"
+                    >
+                      <Icon name="edit" size={15} />
+                    </button>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {onLogin ? (
+        <div className="lock-hint track-hint">
+          <Icon name="lock" size={16} />
+          <span>
+            Chcesz pilnować terminu tej nalewki? Załóż darmowe konto i zaznacz własną datę
+            nastawu — przypomnimy Ci o maceracji i dojrzewaniu.
+          </span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onLogin}>
+            Zaloguj się
+          </button>
+        </div>
+      ) : null}
 
       <h3 className="detail-section-title">Składniki</h3>
       <div className="table-wrap">
