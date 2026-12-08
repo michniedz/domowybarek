@@ -10,7 +10,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name domowy-barek",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name domowy-barek --branch main",
     "db:schema": "npx wrangler d1 execute domowy-barek-db --remote --file=./schema.sql"
   },
   "dependencies": {

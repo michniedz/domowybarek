@@ -141,8 +141,13 @@ npx wrangler login
 npm run deploy
 ```
 
-Skrypt zbuduje projekt i wyśle `dist` jako projekt Pages `domowy-barek`. Binding D1 i sekrety i tak
-dodajesz w panelu Cloudflare (albo przez `wrangler`/konfigurację projektu).
+Skrypt buduje projekt i wysyła `dist` jako **produkcyjne** wdrożenie projektu Pages `domowy-barek`
+(gałąź `main` jest ustawiona jako produkcyjna). Adres produkcyjny: **https://domowy-barek.pages.dev/**.
+
+Projekt działa w trybie **Direct Upload** — push na GitHub sam nie uruchamia wdrożenia; po zmianach
+uruchom `npm run deploy`. Jeśli kiedykolwiek zmienisz gałąź produkcyjną w ustawieniach Cloudflare,
+zaktualizuj flagę `--branch` w skrypcie `deploy` w `package.json`, inaczej wdrożenie trafi jako podgląd
+(np. `main.domowy-barek.pages.dev`) zamiast na produkcję.
 
 > Uwaga: na Windowsie, jeśli PowerShell blokuje `npm.ps1`, używaj `npm.cmd` (np. `npm.cmd run build`).
 
