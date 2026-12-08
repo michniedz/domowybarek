@@ -14,6 +14,8 @@ dist-ssr
 .dev-data.json
 .dev.vars
 .wrangler
+backup.sql
+backup-*.sql
 
 # Editor directories and files
 .vscode/*
