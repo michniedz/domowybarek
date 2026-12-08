@@ -102,6 +102,30 @@ Co jest potrzebne i jak działa:
 W trybie `npm run dev` service worker nie jest rejestrowany (żeby nie psuć HMR). Testuj instalację
 na buildzie: `npm run build`, potem `npm run dev:pages` lub po wdrożeniu na Cloudflare.
 
+## Indeksowanie w wyszukiwarkach
+
+Strona jest przygotowana do indeksowania przez roboty:
+
+- `index.html` zawiera `meta robots` (`index, follow`), adres kanoniczny, opis, dane Open Graph /
+  Twitter Card oraz strukturę JSON-LD `WebSite`,
+- `public/robots.txt` zezwala na indeksowanie całej strony poza `/api/` i wskazuje sitemapę,
+- `public/sitemap.xml` zawiera adres strony głównej,
+- strona ma statyczny opis w `<noscript>` dla robotów, które nie wykonują JavaScriptu.
+
+Po wdrożeniu warto zgłosić stronę w **Google Search Console** i **Bing Webmaster Tools**:
+
+1. Dodaj witrynę `https://domowy-barek.pages.dev/`.
+2. Wklej `https://domowy-barek.pages.dev/sitemap.xml` w sekcji **Sitemaps**.
+3. Użyj **URL Inspection** / **Sprawdź adres URL**, aby poprosić o ponowne zindeksowanie.
+
+Indeksowanie nie jest natychmiastowe — może potrwać od kilku dni do kilku tygodni. Jeśli podłączysz
+własną domenę, zmień adresy w `index.html` (canonical, Open Graph, JSON-LD), `robots.txt` i
+`sitemap.xml`, a następnie ponownie zgłoś sitemapę.
+
+> Uwaga: to aplikacja SPA — przepisy nie mają osobnych adresów URL. Google potrafi wykonać
+> JavaScript, ale część robotów widzi tylko stronę główną. Indeksowanie pojedynczych przepisów
+> wymagałoby osobnych tras i renderowania po stronie serwera (SSR/prerender).
+
 ## Publikacja na Cloudflare Pages
 
 ### 1. Utwórz bazę D1
@@ -214,6 +238,8 @@ functions/api/
 public/
   manifest.webmanifest  # manifest PWA
   icons/                # ikony aplikacji (PNG/SVG, maskowalna, Apple)
+  robots.txt            # zasady indeksowania i wskazanie sitemapy
+  sitemap.xml           # mapa strony dla wyszukiwarek
   _headers              # cache, MIME manifestu, no-cache dla sw.js
 src/
   App.jsx               # nawigacja, sesja, nastawy, synchronizacja z API, modale

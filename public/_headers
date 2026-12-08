@@ -13,3 +13,10 @@
 
 /sw.js
   Cache-Control: no-cache
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
