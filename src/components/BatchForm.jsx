@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Icon from './Icon'
 import Modal from './Modal'
+import { iconLabel } from '../lib/icons'
 import { batchTimeline } from '../lib/reminders'
 import { formatDate, plural, toNum } from '../lib/utils'
 
@@ -108,7 +109,7 @@ export default function BatchForm({ batch, recipe, recipes = [], onSave, onClose
               {recipes.length === 0 ? <option value="">Brak przepisów</option> : null}
               {recipes.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.emoji} {item.name}
+                  {iconLabel(item.emoji)} {item.name}
                 </option>
               ))}
             </select>

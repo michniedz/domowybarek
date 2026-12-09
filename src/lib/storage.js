@@ -42,7 +42,7 @@ function normalizeRecipe(raw) {
     id: typeof raw.id === 'string' && raw.id ? raw.id : uid('rec'),
     name,
     category: CATEGORIES.includes(raw.category) ? raw.category : 'Inne',
-    emoji: String(raw.emoji ?? '🍒').slice(0, 8) || '🍒',
+    emoji: String(raw.emoji ?? '🍒').slice(0, 40) || '🍒',
     ingredients,
     steps: String(raw.steps ?? '').slice(0, 6000),
     macerationDays: Math.max(0, toNum(raw.macerationDays)),

@@ -1,5 +1,6 @@
 import Icon from './Icon'
 import Modal from './Modal'
+import RecipeIcon from './RecipeIcon'
 import Stars from './Stars'
 import { PHASE_LABELS, recipeLiquid, recipeTimeline } from '../lib/calc'
 import { batchTimeline } from '../lib/reminders'
@@ -94,7 +95,7 @@ export default function RecipeDetail({
     >
       <div className="detail-hero">
         <span className="detail-emoji" aria-hidden="true">
-          {recipe.emoji}
+          <RecipeIcon value={recipe.emoji} />
         </span>
         <div className="pill-row">
           <span className="pill amber">
@@ -152,7 +153,7 @@ export default function RecipeDetail({
               return (
                 <li key={batch.id}>
                   <span className="reminder-emoji" aria-hidden="true">
-                    {batch.emoji || recipe.emoji}
+                    <RecipeIcon value={batch.emoji || recipe.emoji} />
                   </span>
                   <div className="my-batch-copy">
                     <strong>

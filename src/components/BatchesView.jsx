@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import PageIntro from './PageIntro'
+import RecipeIcon from './RecipeIcon'
 import { PHASE_LABELS } from '../lib/calc'
 import {
   batchTimeline,
@@ -22,7 +23,7 @@ function BatchCard({ batch, recipeExists, onEdit, onDelete, onOpenRecipe }) {
     <article className="batch-card">
       <div className="batch-card-head">
         <span className="card-emoji" aria-hidden="true">
-          {batch.emoji || '🍒'}
+          <RecipeIcon value={batch.emoji} />
         </span>
         <div className="batch-card-title">
           <h3>{batch.name}</h3>
@@ -170,7 +171,7 @@ export default function BatchesView({
             {reminders.map((reminder) => (
               <li key={`${reminder.batch.id}-${reminder.kind}`} className={reminder.urgent ? 'urgent' : ''}>
                 <span className="reminder-emoji" aria-hidden="true">
-                  {reminder.batch.emoji || '🍒'}
+                  <RecipeIcon value={reminder.batch.emoji} />
                 </span>
                 <div>
                   <strong>{reminder.batch.name}</strong>

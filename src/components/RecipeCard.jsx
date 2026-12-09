@@ -1,4 +1,5 @@
 import Icon from './Icon'
+import RecipeIcon from './RecipeIcon'
 import Stars from './Stars'
 import { PHASE_LABELS, recipeLiquid, recipeTimeline } from '../lib/calc'
 import { formatDate, formatMl, formatPercent, plural } from '../lib/utils'
@@ -42,7 +43,7 @@ export default function RecipeCard({
     >
       <div className="card-head">
         <span className="card-emoji" aria-hidden="true">
-          {recipe.emoji}
+          <RecipeIcon value={recipe.emoji} />
         </span>
         {canEdit ? (
           <button

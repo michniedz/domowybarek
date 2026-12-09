@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import CustomIcon from './CustomIcon'
 import Icon from './Icon'
 import Modal from './Modal'
 import Stars from './Stars'
 import { recipeLiquid } from '../lib/calc'
-import { CATEGORIES, EMOJIS, UNITS, defaultEmoji } from '../lib/constants'
+import { CATEGORIES, CUSTOM_ICONS, EMOJIS, UNITS, defaultEmoji } from '../lib/constants'
+import { customIconValue, isCustomIcon } from '../lib/icons'
 import { formatMl, formatPercent, plural, toNum, uid } from '../lib/utils'
 
 function blankIngredient() {
@@ -179,25 +181,52 @@ export default function RecipeForm({ recipe, onSave, onClose }) {
 
             <div className="field full">
               <label>Ikona przepisu</label>
-              <div className="emoji-row">
-                {EMOJIS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    className={`emoji-btn ${form.emoji === emoji ? 'active' : ''}`}
-                    onClick={() => set({ emoji })}
-                    aria-label={`Wybierz ikonę ${emoji}`}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-                <input
-                  className="input emoji-custom"
-                  value={form.emoji}
-                  onChange={(event) => set({ emoji: event.target.value.slice(0, 4) })}
-                  aria-label="Własna ikona"
-                  maxLength={4}
-                />
+              <div className="icon-picker">
+                <div className="icon-picker-group">
+                  <span className="icon-picker-label">Owoce i kolory</span>
+                  <div className="emoji-row">
+                    {CUSTOM_ICONS.map((icon) => {
+                      const value = customIconValue(icon.id)
+                      return (
+                        <button
+                          key={icon.id}
+                          type="button"
+                          className={`emoji-btn ${form.emoji === value ? 'active' : ''}`}
+                          onClick={() => set({ emoji: value })}
+                          title={icon.label}
+                          aria-label={`Wybierz ikonę: ${icon.label}`}
+                        >
+                          <CustomIcon name={icon.id} />
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="icon-picker-group">
+                  <span className="icon-picker-label">Emoji</span>
+                  <div className="emoji-row">
+                    {EMOJIS.map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        className={`emoji-btn ${form.emoji === emoji ? 'active' : ''}`}
+                        onClick={() => set({ emoji })}
+                        aria-label={`Wybierz ikonę ${emoji}`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                    <input
+                      className="input emoji-custom"
+                      value={isCustomIcon(form.emoji) ? '' : form.emoji}
+                      onChange={(event) => set({ emoji: event.target.value.slice(0, 4) })}
+                      aria-label="Własne emoji"
+                      placeholder="Inne"
+                      maxLength={4}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
