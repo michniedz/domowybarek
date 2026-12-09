@@ -34,6 +34,7 @@ export const CUSTOM_ICONS = [
   { id: 'quince', label: 'Pigwa' },
   { id: 'mirabelle', label: 'Mirabelka' },
   { id: 'yellow-plum', label: 'Śliwka żółta' },
+  { id: 'elderflower', label: 'Kwiat bzu' },
   { id: 'circle-yellow', label: 'Żółte koło' },
   { id: 'circle-red', label: 'Czerwone koło' },
   { id: 'circle-purple', label: 'Fioletowe koło' },

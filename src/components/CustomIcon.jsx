@@ -122,6 +122,36 @@ const SHAPES = {
       />
     </>
   ),
+  elderflower: (
+    <>
+      <path
+        d="M32 50V31M32 39l-10-12M32 39l10-12"
+        fill="none"
+        stroke="#5f8f4d"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path d="M18 49c-7-2-11-7-12-13 6-1 11 2 14 7Z" fill="#6b9e5a" />
+      <path d="M46 49c7-2 11-7 12-13-6-1-11 2-14 7Z" fill="#6b9e5a" />
+      <g fill="#f8f1e3" stroke="#ddd0b6" strokeWidth=".9">
+        <circle cx="32" cy="15" r="6.5" />
+        <circle cx="23" cy="22" r="6" />
+        <circle cx="41" cy="22" r="6" />
+        <circle cx="28" cy="30" r="5.5" />
+        <circle cx="37" cy="30" r="5.5" />
+        <circle cx="32" cy="23" r="5" />
+      </g>
+      <g fill="#e7c05c">
+        <circle cx="32" cy="15" r="1.7" />
+        <circle cx="23" cy="22" r="1.6" />
+        <circle cx="41" cy="22" r="1.6" />
+        <circle cx="28" cy="30" r="1.4" />
+        <circle cx="37" cy="30" r="1.4" />
+        <circle cx="32" cy="23" r="1.4" />
+      </g>
+      <circle cx="29.5" cy="12" r="1.7" fill="#fff" opacity=".55" />
+    </>
+  ),
   'circle-yellow': (
     <>
       <circle cx="32" cy="32" r="22" fill="#f2c14e" />
